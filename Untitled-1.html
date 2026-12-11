@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore - Tecnología</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a2e;--card:#18213b;--line:#24315a;--accent:#4f8cff;--accent2:#22d3ee;--text:#e6ecff;--muted:#8a96b8;--ok:#22c55e;--danger:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:auto;display:flex;gap:16px;align-items:center;padding:14px 20px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:24px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
+.search{flex:1;min-width:220px;position:relative}
+.search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:10px 14px 10px 36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.cart-btn{position:relative;background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600}
+.cart-btn:hover{filter:brightness(1.1)}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#fff;color:var(--accent);font-size:13px;font-weight:700}
+.hero{background:linear-gradient(120deg,#1b2a5c,#0b3a4d);padding:48px 20px;text-align:center}
+.hero h1{font-size:clamp(26px,4vw,40px);margin-bottom:10px}
+.hero p{color:#c4d0f0;max-width:620px;margin:auto}
+main{max-width:1200px;width:100%;margin:auto;padding:24px 20px 40px;flex:1}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 16px;border-radius:999px;font-size:14px;transition:.15s}
+.filters button:hover{border-color:var(--accent)}
+.filters button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.thumb{height:140px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#243a7a,#0e6f86)}
+.tag{align-self:flex-start;font-size:12px;color:var(--accent2);border:1px solid rgba(34,211,238,.4);padding:2px 8px;border-radius:999px}
+.card h3{font-size:17px;line-height:1.3}
+.desc{color:var(--muted);font-size:14px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
+.price{font-size:20px}
+.btn{background:var(--accent);color:#fff;border:none;padding:9px 12px;border-radius:9px;font-size:14px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{color:var(--muted);text-align:center;padding:30px 0;grid-column:1/-1}
+/* Carrito */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30}
+.backdrop.show{display:block}
+aside.cart{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:40;display:flex;flex-direction:column}
+aside.cart.open{transform:none}
+.cart-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.close{background:none;border:none;color:var(--text);font-size:22px}
+.cart-items{flex:1;overflow:auto;padding:12px 20px;display:flex;flex-direction:column;gap:12px}
+.cart-item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.ci-icon{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#243a7a,#0e6f86);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.ci-info{flex:1;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ci-info span{color:var(--muted);font-size:13px}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px}
+.qty button:hover{border-color:var(--accent)}
+.qty input{width:56px;height:28px;text-align:center;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;font-size:14px}
+.rm{background:none;border:none;color:var(--danger);font-size:12px}
+.cart-foot{padding:18px 20px;border-top:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--muted)}
+.line.total{color:var(--text);font-size:20px;font-weight:700;margin:10px 0 14px}
+.checkout{width:100%;background:var(--ok);color:#fff;border:none;padding:13px;border-radius:10px;font-size:16px;font-weight:700}
+.checkout:disabled{opacity:.4;cursor:not-allowed}
+/* Modales */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;width:min(440px,100%);max-height:92vh;overflow:auto}
+.modal-box h2{margin-bottom:16px}
+.modal-box label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.modal-box input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;outline:none}
+.modal-box input:focus{border-color:var(--accent)}
+.modal-box input:invalid:not(:placeholder-shown){border-color:var(--danger)}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1;padding:12px;border-radius:10px;border:none;font-weight:600;font-size:15px}
+.btn-sec{background:var(--card);color:var(--text);border:1px solid var(--line)!important}
+.btn-pri{background:var(--ok);color:#fff}
+.center{text-align:center}
+.check{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--ok);color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.center h2{color:var(--ok)}
+.center p{color:var(--muted);margin:10px 0 20px;line-height:1.5}
+.center .btn{padding:12px 24px;font-size:15px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;transition:transform .3s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">⚡ TechStore</div>
+    <div class="search">
+      <span>🔍</span>
+      <input id="search" type="search" placeholder="Buscar productos de tecnología..." autocomplete="off">
+    </div>
+    <button class="cart-btn" id="cartBtn">🛒 Carrito <span class="badge" id="cartCount">0</span></button>
+  </div>
+</header>
+<section class="hero">
+  <h1>Tecnología que impulsa tu día</h1>
+  <p>Laptops, celulares, audio y accesorios de las mejores marcas, con envío rápido y compra segura.</p>
+</section>
+<main>
+  <nav class="filters" id="filters">
+    <button class="active" data-cat="Todos">Todos</button>
+    <button data-cat="Computadoras">Computadoras</button>
+    <button data-cat="Celulares">Celulares</button>
+    <button data-cat="Audio">Audio</button>
+    <button data-cat="Accesorios">Accesorios</button>
+  </nav>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>© 2026 TechStore · Tecnología para todos</footer>
+<!-- Fondo oscuro del carrito -->
+<div class="backdrop" id="backdrop"></div>
+<!-- Carrito -->
+<aside class="cart" id="cart" aria-label="Carrito de compras">
+  <div class="cart-head">
+    <h2>Tu carrito</h2>
+    <button class="close" id="closeCart" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="line"><span>Artículos</span><span id="itemsCount">0</span></div>
+    <div class="line total"><span>Total</span><span id="total">$0.00</span></div>
+    <button class="checkout" id="checkoutBtn" disabled>Finalizar compra</button>
+  </div>
+</aside>
+<!-- Formulario de compra -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <h2>Finalizar compra</h2>
+    <form id="checkoutForm" novalidate>
+      <label for="fName">Nombre completo</label>
+      <input id="fName" required placeholder="Ana García">
+      <label for="fEmail">Correo electrónico</label>
+      <input id="fEmail" type="email" required placeholder="ana@correo.com">
+      <label for="fAddress">Dirección de envío</label>
+      <input id="fAddress" required placeholder="Calle 123, Ciudad">
+      <label for="fCard">Número de tarjeta (16 dígitos)</label>
+      <input id="fCard" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" required placeholder="4111111111111111">
+      <div class="actions">
+        <button type="button" class="btn-sec" id="cancelCheckout">Cancelar</button>
+        <button type="submit" class="btn-pri">Pagar <span id="payTotal"></span></button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Mensaje de compra exitosa -->
+<div class="modal" id="successModal">
+  <div class="modal-box center">
+    <div class="check">✓</div>
+    <h2>¡Compra exitosa!</h2>
+    <p id="successMsg"></p>
+    <button class="btn" id="closeSuccess">Seguir comprando</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const products = [
+  { id: 1, name: 'Laptop UltraBook 14"', cat: 'Computadoras', price: 1299, icon: '💻', desc: 'Intel Core i7, 16 GB RAM, SSD de 512 GB' },
+  { id: 2, name: 'Monitor 27" 4K', cat: 'Computadoras', price: 449, icon: '🖥️', desc: 'Panel IPS, 144 Hz, HDR400' },
+  { id: 3, name: 'Smartphone X12', cat: 'Celulares', price: 799, icon: '📱', desc: '128 GB, cámara triple de 50 MP, 5G' },
+  { id: 4, name: 'Audífonos Inalámbricos ANC', cat: 'Audio', price: 199, icon: '🎧', desc: 'Cancelación de ruido, 30 h de batería' },
+  { id: 5, name: 'Teclado Mecánico RGB', cat: 'Accesorios', price: 89, icon: '⌨️', desc: 'Switches rojos, retroiluminación RGB' },
+  { id: 6, name: 'Smartwatch Fit Pro', cat: 'Accesorios', price: 249, icon: '⌚', desc: 'GPS, monitor cardíaco, resistente al agua' }
+];
+let currentCat = 'Todos';
+let cart = []; // { id, qty }
+const $ = id => document.getElementById(id);
+const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+/* ---------- Productos, filtros y buscador ---------- */
+function productCard(p) {
+  return `
+    <article class="card">
+      <div class="thumb">${p.icon}</div>
+      <span class="tag">${p.cat}</span>
+      <h3>${p.name}</h3>
+      <p class="desc">${p.desc}</p>
+      <div class="row">
+        <strong class="price">${money(p.price)}</strong>
+        <button class="btn" data-add="${p.id}">Agregar al carrito</button>
+      </div>
+    </article>`;
+}
+function renderProducts() {
+  const q = normalize($('search').value);
+  const list = products.filter(p => {
+    const matchCat = currentCat === 'Todos' || p.cat === currentCat;
+    const matchText = normalize(p.name + ' ' + p.cat + ' ' + p.desc).includes(q);
+    return matchCat && matchText;
+  });
+  $('grid').innerHTML = list.length
+    ? list.map(productCard).join('')
+    : '<p class="empty">No se encontraron productos para tu búsqueda.</p>';
+}
+$('search').addEventListener('input', renderProducts);
+$('filters').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  currentCat = btn.dataset.cat;
+  document.querySelectorAll('#filters [data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+  renderProducts();
+});
+/* ---------- Carrito ---------- */
+const total = () => cart.reduce((sum, i) => sum + products.find(p => p.id === i.id).price * i.qty, 0);
+const itemCount = () => cart.reduce((sum, i) => sum + i.qty, 0);
+function addToCart(id) {
+  const item = cart.find(i => i.id === id);
+  if (item) item.qty++;
+  else cart.push({ id, qty: 1 });
+  updateCart();
+  toast('Producto agregado al carrito');
+}
+function setQty(id, qty) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  if (qty < 1) cart = cart.filter(i => i.id !== id);
+  else item.qty = Math.min(qty, 99);
+  updateCart();
+}
+function removeItem(id) {
+  cart = cart.filter(i => i.id !== id);
+  updateCart();
+}
+function updateCart() {
+  $('cartCount').textContent = itemCount();
+  $('itemsCount').textContent = itemCount();
+  $('total').textContent = money(total());
+  $('payTotal').textContent = money(total());
+  $('checkoutBtn').disabled = cart.length === 0;
+  $('cartItems').innerHTML = cart.length
+    ? cart.map(i => {
+        const p = products.find(x => x.id === i.id);
+        return `
+          <div class="cart-item">
+            <div class="ci-icon">${p.icon}</div>
+            <div class="ci-info">
+              <strong>${p.name}</strong>
+              <span>${money(p.price)} c/u</span>
+              <div class="qty">
+                <button data-dec="${p.id}" aria-label="Disminuir">−</button>
+                <input type="number" min="1" max="99" value="${i.qty}" data-input="${p.id}" aria-label="Cantidad">
+                <button data-inc="${p.id}" aria-label="Aumentar">+</button>
+              </div>
+            </div>
+            <div class="ci-right">
+              <strong>${money(p.price * i.qty)}</strong>
+              <button class="rm" data-rm="${p.id}">Eliminar</button>
+            </div>
+          </div>`;
+      }).join('')
+    : '<p class="empty">Tu carrito está vacío.</p>';
+}
+function openCart() {
+  $('cart').classList.add('open');
+  $('backdrop').classList.add('show');
+}
+function closeCart() {
+  $('cart').classList.remove('open');
+  $('backdrop').classList.remove('show');
+}
+$('cartBtn').addEventListener('click', openCart);
+$('closeCart').addEventListener('click', closeCart);
+$('backdrop').addEventListener('click', closeCart);
+// Delegación de eventos: agregar, +/- y eliminar
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  const inc = e.target.closest('[data-inc]');
+  const dec = e.target.closest('[data-dec]');
+  const rm  = e.target.closest('[data-rm]');
+  if (add) addToCart(+add.dataset.add);
+  if (inc) { const i = cart.find(x => x.id === +inc.dataset.inc); if (i) setQty(i.id, i.qty + 1); }
+  if (dec) { const i = cart.find(x => x.id === +dec.dataset.dec); if (i) setQty(i.id, i.qty - 1); }
+  if (rm)  removeItem(+rm.dataset.rm);
+});
+// Cantidad escrita a mano
+document.addEventListener('change', e => {
+  if (!e.target.dataset.input) return;
+  let v = parseInt(e.target.value, 10);
+  if (isNaN(v)) v = 1;
+  setQty(+e.target.dataset.input, v);
+});
+/* ---------- Checkout ---------- */
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+$('checkoutBtn').addEventListener('click', () => {
+  if (!cart.length) return;
+  closeCart();
+  $('payTotal').textContent = money(total());
+  openModal('checkoutModal');
+});
+$('cancelCheckout').addEventListener('click', () => closeModal('checkoutModal'));
+$('checkoutForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  const name = $('fName').value.trim();
+  const email = $('fEmail').value.trim();
+  const amount = total();
+  // Simulación de pago exitoso: vaciar carrito y mostrar mensaje
+  cart = [];
+  updateCart();
+  form.reset();
+  closeModal('checkoutModal');
+  $('successMsg').textContent =
+    `Gracias ${name}, tu pedido por ${money(amount)} fue procesado. Enviamos la confirmación a ${email}.`;
+  openModal('successModal');
+});
+$('closeSuccess').addEventListener('click', () => closeModal('successModal'));
+/* ---------- Inicio ---------- */
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
